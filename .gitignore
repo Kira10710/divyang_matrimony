@@ -122,3 +122,9 @@ Desktop.ini
 # Backups
 # ==============================
 .git.backup/
+
+# ==============================
+# Local development tools
+# ==============================
+# GSD (Git. Ship. Done.) framework - installed per-developer via npm
+gsd-core/
