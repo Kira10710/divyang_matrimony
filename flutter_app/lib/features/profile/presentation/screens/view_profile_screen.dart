@@ -140,7 +140,7 @@ class _ProfileDetails extends StatelessWidget {
               const SizedBox(height: Spacing.lg),
 
               if (profile.disabilityType != null) ...[
-                _SectionHeader(title: 'Disability Details'),
+                const _SectionHeader(title: 'Disability Details'),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(Spacing.md),
@@ -178,7 +178,7 @@ class _ProfileDetails extends StatelessWidget {
               ],
 
               if (profile.sensitiveData != null) ...[
-                _SectionHeader(title: 'Health & Support'),
+                const _SectionHeader(title: 'Health & Support'),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(Spacing.md),
@@ -207,7 +207,7 @@ class _ProfileDetails extends StatelessWidget {
               ],
 
               if (profile.partnerPreferences != null) ...[
-                _SectionHeader(title: 'Looking For'),
+                const _SectionHeader(title: 'Looking For'),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(Spacing.md),
@@ -259,7 +259,7 @@ class _ProfileDetails extends StatelessWidget {
                                 .join(', '),
                           )
                         else
-                          _InfoRow(
+                          const _InfoRow(
                             label: 'Disability Types',
                             value: 'Open to everyone',
                           ),

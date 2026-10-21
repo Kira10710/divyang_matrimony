@@ -10,7 +10,7 @@ import '../../../../models/enums/profile_managed_by.dart';
 /// wizard empty.
 class RegistrationDraft {
   const RegistrationDraft({
-    this.managedBy = ProfileManagedBy.self_managed,
+    this.managedBy = ProfileManagedBy.selfManaged,
     this.fullName,
     this.lookingFor,
     this.ageMin = 21,

@@ -8,6 +8,7 @@ enum VerificationStatus {
   approved('Verified'),
   rejected('Rejected');
 
-  final String displayName;
   const VerificationStatus(this.displayName);
+
+  final String displayName;
 }

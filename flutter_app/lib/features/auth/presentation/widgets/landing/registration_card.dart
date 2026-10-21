@@ -59,8 +59,9 @@ class _RegistrationCardState extends ConsumerState<RegistrationCard> {
       LoginState? previous,
       LoginState next,
     ) {
-      if (next is LoginOtpSent && previous is LoginSendingOtp)
+      if (next is LoginOtpSent && previous is LoginSendingOtp) {
         context.go(RouteNames.otp);
+      }
     });
 
     final LoginState loginState = ref.watch(loginProvider);
