@@ -189,12 +189,10 @@ class _ProfileDetails extends StatelessWidget {
                             label: 'Since',
                             value: profile.sensitiveData!.disabilitySince!,
                           ),
-                        if (profile.sensitiveData?.mobilityAidRequired != null)
+                        if (profile.sensitiveData?.mobilityAid != null)
                           _InfoRow(
                             label: 'Mobility Aid',
-                            value: profile.sensitiveData!.mobilityAidRequired!
-                                ? 'Required'
-                                : 'Not required',
+                            value: profile.sensitiveData!.mobilityAid!,
                           ),
                         if (profile.sensitiveData?.healthConditions != null)
                           _InfoRow(
@@ -230,17 +228,17 @@ class _ProfileDetails extends StatelessWidget {
                           ),
                         if (profile
                                     .partnerPreferences!
-                                    .preferredMaritalStatus !=
+                                    .preferredMaritalStatuses !=
                                 null &&
                             profile
                                 .partnerPreferences!
-                                .preferredMaritalStatus!
+                                .preferredMaritalStatuses!
                                 .isNotEmpty)
                           _InfoRow(
                             label: 'Marital Status',
                             value: profile
                                 .partnerPreferences!
-                                .preferredMaritalStatus!
+                                .preferredMaritalStatuses!
                                 .map((m) => m.displayName)
                                 .join(', '),
                           ),
