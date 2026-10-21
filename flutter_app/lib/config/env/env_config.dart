@@ -7,7 +7,6 @@ import 'flavor.dart';
 /// Initialized once in main.dart before runApp. All environment-specific
 /// values are read from here, never hardcoded in feature code.
 class EnvConfig {
-
   EnvConfig._({
     required this.flavor,
     required this.apiBaseUrl,

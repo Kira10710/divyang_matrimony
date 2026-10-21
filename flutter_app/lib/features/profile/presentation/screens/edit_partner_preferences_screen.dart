@@ -31,8 +31,10 @@ class _EditPartnerPreferencesScreenState
   @override
   void initState() {
     super.initState();
-    final PartnerPreferenceModel? prefs =
-        ref.read(myProfileProvider).valueOrNull?.partnerPreferences;
+    final PartnerPreferenceModel? prefs = ref
+        .read(myProfileProvider)
+        .valueOrNull
+        ?.partnerPreferences;
 
     _lookingFor = prefs?.preferredGender;
     _partnerAge = RangeValues(
@@ -94,10 +96,7 @@ class _EditPartnerPreferencesScreenState
               ),
             )
           else
-            TextButton(
-              onPressed: _save,
-              child: const Text('Save'),
-            ),
+            TextButton(onPressed: _save, child: const Text('Save')),
         ],
       ),
       body: SingleChildScrollView(
