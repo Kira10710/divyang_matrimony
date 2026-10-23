@@ -158,9 +158,6 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Run code generation
-        run: dart run build_runner build --delete-conflicting-outputs
-
       - name: Run tests
         run: flutter test --coverage
 
@@ -182,9 +179,6 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
-
-      - name: Run code generation
-        run: dart run build_runner build --delete-conflicting-outputs
 
       - name: Build APK (dev)
         run: flutter build apk -t lib/main_dev.dart --debug
