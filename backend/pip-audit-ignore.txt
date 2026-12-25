@@ -11,3 +11,5 @@
 #
 # Example (do not copy):
 #   GHSA-xxxx-xxxx-xxxx  expires=2026-12-31  affects an optional parser we never call; upgrade planned in milestone X
+
+GHSA-rr9w-vmjp-9cg9  expires=2027-01-24  Pillow ImageMath divide/modulo crash (CVE-2026-137940); the app never imports ImageMath and no fixed release exists yet; upgrade Pillow when one ships
