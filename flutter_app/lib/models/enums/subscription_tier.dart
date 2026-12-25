@@ -9,6 +9,7 @@ enum SubscriptionTier {
   basic('Basic'),
   premium('Premium');
 
-  final String displayName;
   const SubscriptionTier(this.displayName);
+
+  final String displayName;
 }

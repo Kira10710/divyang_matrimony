@@ -136,4 +136,3 @@ final editPartnerPreferencesProvider =
     AsyncNotifierProvider<EditPartnerPreferencesNotifier, void>(
       EditPartnerPreferencesNotifier.new,
     );
-

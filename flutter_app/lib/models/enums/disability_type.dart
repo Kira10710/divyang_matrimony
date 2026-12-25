@@ -21,10 +21,11 @@ enum DisabilityType {
   ),
   multiple('Multiple', 'MULTIPLE', 'More than one of the above');
 
+  const DisabilityType(this.displayName, this.apiValue, this.description);
+
   final String displayName;
   final String apiValue;
   final String description;
-  const DisabilityType(this.displayName, this.apiValue, this.description);
 
   static DisabilityType? fromApi(String? value) {
     for (final DisabilityType t in values) {

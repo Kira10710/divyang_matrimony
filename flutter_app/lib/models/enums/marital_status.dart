@@ -5,9 +5,10 @@ enum MaritalStatus {
   widowed('Widowed', 'WIDOWED'),
   separated('Separated', 'SEPARATED');
 
+  const MaritalStatus(this.displayName, this.apiValue);
+
   final String displayName;
   final String apiValue;
-  const MaritalStatus(this.displayName, this.apiValue);
 
   static MaritalStatus? fromApi(String? apiValue) {
     if (apiValue == null) return null;

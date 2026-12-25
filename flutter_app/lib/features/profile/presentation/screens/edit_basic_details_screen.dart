@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -106,8 +105,9 @@ class _EditBasicDetailsScreenState
       if (_clean(_bio.text) != null) 'bio': _bio.text.trim(),
     };
 
-    final bool success =
-        await ref.read(editBasicDetailsProvider.notifier).updateProfile(body);
+    final bool success = await ref
+        .read(editBasicDetailsProvider.notifier)
+        .updateProfile(body);
 
     if (success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -138,10 +138,7 @@ class _EditBasicDetailsScreenState
               ),
             )
           else
-            TextButton(
-              onPressed: _save,
-              child: const Text('Save'),
-            ),
+            TextButton(onPressed: _save, child: const Text('Save')),
         ],
       ),
       body: SingleChildScrollView(
@@ -190,8 +187,7 @@ class _EditBasicDetailsScreenState
                 readOnly: true,
                 onTap: _pickDob,
                 suffixIcon: const Icon(Icons.calendar_today_rounded),
-                validator: (String? v) =>
-                    (v ?? '').isEmpty ? 'Required' : null,
+                validator: (String? v) => (v ?? '').isEmpty ? 'Required' : null,
               ),
               const SizedBox(height: Spacing.md),
               ChipChoiceField<MaritalStatus>(

@@ -6,9 +6,10 @@ enum Gender {
   female('Female', 'FEMALE'),
   other('Other', 'OTHER');
 
+  const Gender(this.displayName, this.apiValue);
+
   final String displayName;
   final String apiValue;
-  const Gender(this.displayName, this.apiValue);
 
   static Gender? fromApi(String? value) {
     for (final Gender g in values) {

@@ -40,7 +40,8 @@ class MyPhotosNotifier extends AsyncNotifier<List<PhotoModel>> {
           .read(photoRepositoryProvider)
           .createUploadSession();
       final Map<String, dynamic> urls = session['urls'] as Map<String, dynamic>;
-      final Map<String, dynamic> paths = session['paths'] as Map<String, dynamic>;
+      final Map<String, dynamic> paths =
+          session['paths'] as Map<String, dynamic>;
 
       // 2. Upload bytes to signed URLs (unauthenticated Dio)
       final storageService = ref.read(storageServiceProvider);

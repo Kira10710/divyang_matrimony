@@ -7,14 +7,15 @@
 ///
 /// [apiValue] mirrors `ProfileManagedByEnum` in backend/app/models/enums.py.
 enum ProfileManagedBy {
-  self_managed('Myself', 'SELF'),
+  selfManaged('Myself', 'SELF'),
   parent('My son / daughter', 'PARENT'),
   sibling('My brother / sister', 'SIBLING'),
   guardian('Someone in my care', 'GUARDIAN');
 
-  final String displayName;
-  final String apiValue;
   const ProfileManagedBy(this.displayName, this.apiValue);
 
-  bool get isSelf => this == ProfileManagedBy.self_managed;
+  final String displayName;
+  final String apiValue;
+
+  bool get isSelf => this == ProfileManagedBy.selfManaged;
 }

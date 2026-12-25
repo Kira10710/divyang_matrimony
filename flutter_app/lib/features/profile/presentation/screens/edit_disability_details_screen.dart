@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../models/enums/disability_type.dart';
 import '../../../../models/profile_model.dart';
 import '../../../../theme/design_tokens.dart';
 import '../providers/my_profile_provider.dart';
@@ -66,7 +65,8 @@ class _EditDisabilityDetailsScreenState
     if (!_formKey.currentState!.validate()) return;
 
     final Map<String, dynamic> profileBody = <String, dynamic>{
-      if (_disability.type != null) 'disability_type': _disability.type!.apiValue,
+      if (_disability.type != null)
+        'disability_type': _disability.type!.apiValue,
     };
 
     final Map<String, dynamic> sensitiveBody = <String, dynamic>{
@@ -91,7 +91,8 @@ class _EditDisabilityDetailsScreenState
     if (success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text('Disability details updated successfully')),
+          content: Text('Disability details updated successfully'),
+        ),
       );
       context.pop();
     } else if (mounted) {
@@ -118,10 +119,7 @@ class _EditDisabilityDetailsScreenState
               ),
             )
           else
-            TextButton(
-              onPressed: _save,
-              child: const Text('Save'),
-            ),
+            TextButton(onPressed: _save, child: const Text('Save')),
         ],
       ),
       body: SingleChildScrollView(
