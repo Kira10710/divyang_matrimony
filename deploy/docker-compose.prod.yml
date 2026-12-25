@@ -1,0 +1,224 @@
+# ======================================================================
+# Divyang Matrimony: production / staging stack for one VPS
+# ======================================================================
+# Nginx -> FastAPI -> PostgreSQL + Redis. Sized for 1 vCPU / 4 GB RAM.
+# See deploy/README.md. Run it through deploy/scripts/*, which check the
+# configuration first and pass the env file, project name and image tag.
+#
+# Not a copy of backend/docker-compose.yml (development): no reload, no
+# source mounts, no fixed passwords, and only Nginx publishes ports.
+# ======================================================================
+
+name: divyang
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+# Shared by the API and the one-off migration job: same image, same settings.
+x-app: &app
+  image: divyang-api:${IMAGE_TAG:?set by the deploy scripts}
+  # Every application setting comes from the env file; unset optional ones keep the code defaults.
+  env_file:
+    - ${DIVYANG_ENV_FILE:-.env}
+  # These are derived from the topology of this file and override the env file.
+  environment:
+    DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-divyang}:${POSTGRES_PASSWORD:?required}@db:5432/${POSTGRES_DB:-divyang_matrimony}
+    REDIS_URL: redis://:${REDIS_PASSWORD:?required}@redis:6379/0
+    FIREBASE_CREDENTIALS_PATH: /run/secrets/firebase.json
+    # Nginx is the only proxy in front of the app and it overwrites X-Forwarded-For.
+    TRUSTED_PROXY_HOPS: "1"
+    PYTHONUNBUFFERED: "1"
+    PYTHONDONTWRITEBYTECODE: "1"
+  volumes:
+    - type: bind
+      source: ${FIREBASE_CREDENTIALS_FILE:?required}
+      target: /run/secrets/firebase.json
+      read_only: true
+      bind:
+        create_host_path: false
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  init: true
+  logging: *logging
+
+services:
+  api:
+    <<: *app
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    # ENVIRONMENT=development would enable the fixed console OTP and the API docs, so it is refused
+    # here as well as in the scripts. --no-access-log: uvicorn's access log records query strings.
+    command:
+      - sh
+      - -c
+      - |
+        case "$$ENVIRONMENT" in
+          staging|production) ;;
+          *) echo "Refusing to start: ENVIRONMENT must be staging or production" >&2; exit 78 ;;
+        esac
+        exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1 \
+          --no-proxy-headers --no-server-header --no-access-log --timeout-graceful-shutdown 25
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys, httpx; sys.exit(0 if httpx.get('http://127.0.0.1:8000/health', timeout=4).status_code == 200 else 1)"
+      interval: 15s
+      timeout: 5s
+      start_period: 40s
+      start_interval: 2s
+      retries: 3
+    restart: unless-stopped
+    stop_grace_period: 30s
+    mem_limit: 1g
+    pids_limit: 256
+    networks:
+      - edge
+      - data
+
+  # Explicit deployment step (deploy/scripts/migrate.sh). The "tools" profile keeps `up` from ever running it.
+  migrate:
+    <<: *app
+    profiles: ["tools"]
+    pull_policy: never
+    command: ["python", "scripts/migrate.py"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+    mem_limit: 512m
+    networks:
+      - data
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-divyang}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: ${POSTGRES_DB:-divyang_matrimony}
+    # The last two keep row values (phone numbers, emails) out of the server log.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=1GB
+      - -c
+      - max_connections=50
+      - -c
+      - log_error_verbosity=terse
+      - -c
+      - log_min_error_statement=panic
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # -h 127.0.0.1: the temporary server used during first-time initialisation listens on a socket only.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 2s
+      retries: 5
+    restart: unless-stopped
+    stop_grace_period: 60s
+    mem_limit: 1g
+    shm_size: 256mb
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+    networks:
+      - data
+
+  redis:
+    image: redis:7-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+    # The password goes into a private config file, not onto the command line.
+    # noeviction: under memory pressure writes fail instead of silently dropping rate-limit counters.
+    command:
+      - sh
+      - -c
+      - |
+        umask 077
+        {
+          printf 'requirepass %s\n' "$$REDIS_PASSWORD"
+          printf 'appendonly yes\nmaxmemory 128mb\nmaxmemory-policy noeviction\n'
+        } > /tmp/redis.conf
+        chown redis /tmp/redis.conf
+        exec docker-entrypoint.sh redis-server /tmp/redis.conf
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      start_interval: 2s
+      retries: 5
+    restart: unless-stopped
+    mem_limit: 256m
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+    networks:
+      - data
+
+  nginx:
+    image: nginx:1.30-alpine
+    environment:
+      NGINX_ENVSUBST_FILTER: "^DIVYANG_"
+      DIVYANG_SERVER_NAME: ${SERVER_NAME:-_}
+      DIVYANG_HSTS_MAX_AGE: ${HSTS_MAX_AGE:-86400}
+    # Loopback by default. https and bootstrap modes set HTTP_BIND / HTTPS_BIND to 0.0.0.0 explicitly.
+    ports:
+      - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-80}:80"
+      - "${HTTPS_BIND:-127.0.0.1}:${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./nginx/templates/${NGINX_MODE:?required}.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./nginx/snippets:/etc/nginx/snippets:ro
+      - ./nginx/realip:/etc/nginx/realip:ro
+      - ${LETSENCRYPT_DIR:-/etc/letsencrypt}:/etc/letsencrypt:ro
+      - ${ACME_WEBROOT:-/var/www/certbot}:/var/www/certbot:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/nginx-health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      start_interval: 1s
+      retries: 3
+    restart: unless-stopped
+    mem_limit: 128m
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+    networks:
+      - edge
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  # nginx <-> api, and the API's outbound calls (object storage, later SMS / push).
+  edge:
+  # db and redis live only here. No route in or out, and nginx is not attached.
+  data:
+    internal: true

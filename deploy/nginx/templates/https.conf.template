@@ -1,0 +1,50 @@
+# Mode "https": TLS on 443, port 80 only answers ACME challenges and redirects.
+# DIVYANG_* placeholders are filled by the nginx image's envsubst step.
+include /etc/nginx/snippets/http-context.conf;
+
+# Requests for any other host name (or a bare IP) get no answer.
+server {
+    listen 80 default_server;
+    server_name _;
+    access_log off;
+    return 444;
+}
+
+server {
+    listen 443 ssl default_server;
+    server_name _;
+    access_log off;
+    ssl_reject_handshake on;
+}
+
+server {
+    listen 80;
+    server_name ${DIVYANG_SERVER_NAME};
+    access_log /var/log/nginx/access.log noquery;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${DIVYANG_SERVER_NAME};
+
+    ssl_certificate     /etc/letsencrypt/live/${DIVYANG_SERVER_NAME}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DIVYANG_SERVER_NAME}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    # HSTS exists only in this template, so it is never sent without HTTPS.
+    add_header Strict-Transport-Security "max-age=${DIVYANG_HSTS_MAX_AGE}" always;
+    include /etc/nginx/snippets/security-headers.conf;
+    include /etc/nginx/snippets/api.conf;
+}

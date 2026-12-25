@@ -1,0 +1,10 @@
+# Mode "local": the full API over plain HTTP, published on 127.0.0.1 only.
+# For local testing, or a server with no domain reached through an SSH tunnel.
+include /etc/nginx/snippets/http-context.conf;
+
+server {
+    listen 80 default_server;
+    server_name _;
+    include /etc/nginx/snippets/security-headers.conf;
+    include /etc/nginx/snippets/api.conf;
+}

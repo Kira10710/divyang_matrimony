@@ -1,0 +1,25 @@
+# Mode "bootstrap": used only to obtain the first TLS certificate.
+# Answers ACME challenges and /health. The API is NOT served over plain HTTP.
+include /etc/nginx/snippets/http-context.conf;
+
+server {
+    listen 80 default_server;
+    server_name _;
+    access_log /var/log/nginx/access.log noquery;
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    include /etc/nginx/snippets/security-headers.conf;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location = /health {
+        set $api_upstream http://api:8000;
+        include /etc/nginx/snippets/proxy.conf;
+        proxy_pass $api_upstream;
+    }
+
+    location / {
+        return 503;
+    }
+}

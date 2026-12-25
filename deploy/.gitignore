@@ -1,0 +1,7 @@
+# Server-local state and data. Never commit.
+.env
+.env.*
+!.env.example
+.state/
+backups/
+nginx/realip/*.conf
