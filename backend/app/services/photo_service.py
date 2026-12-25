@@ -127,12 +127,11 @@ class PhotoService:
 
         ttl = timedelta(minutes=15)
         max_bytes = settings.PHOTO_MAX_SIZE_MB * 1024 * 1024
-        headers = {"x-goog-content-length-range": f"0,{max_bytes}"}
-        
-        original_url = self._signed_url(paths["original"], ttl, method="PUT", headers=headers)
-        medium_url = self._signed_url(paths["medium"], ttl, method="PUT", headers=headers)
-        thumbnail_url = self._signed_url(paths["thumbnail"], ttl, method="PUT", headers=headers)
-        
+
+        original_url = self._signed_url(paths["original"], ttl, method="PUT")
+        medium_url = self._signed_url(paths["medium"], ttl, method="PUT")
+        thumbnail_url = self._signed_url(paths["thumbnail"], ttl, method="PUT")
+
         if not original_url or not medium_url or not thumbnail_url:
             raise ServiceUnavailableError("Failed to generate upload URLs due to a storage configuration error.")
 
@@ -570,7 +569,7 @@ class PhotoService:
             signed_urls=signed,
         )
 
-    def _signed_url(self, object_path: str, ttl: timedelta, method: str = "GET", headers: dict[str, str] | None = None) -> str:
+    def _signed_url(self, object_path: str, ttl: timedelta, method: str = "GET") -> str:
         """Generate a short-lived signed URL for a Firebase Storage object."""
         try:
             bucket = self._bucket_factory()
@@ -583,9 +582,6 @@ class PhotoService:
                 "credentials": credentials,
                 "version": "v4",
             }
-            if headers:
-                kwargs["headers"] = headers
-
             if method == "PUT":
                 kwargs["content_type"] = "image/jpeg"
                 

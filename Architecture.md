@@ -778,7 +778,7 @@ graph TB
 **Operator checks that cannot be done from the repository** (the repo contains no Storage rules, `firebase.json` or CORS file):
 1. Bucket: public access prevention enforced; uniform bucket-level access on; no `allUsers` / `allAuthenticatedUsers` in IAM; bucket in the intended region.
 2. Firebase Storage Security Rules: deny all client reads and writes (all access goes through signed URLs).
-3. Bucket CORS allows `PUT` (and `GET`) with the `Content-Type` and `x-goog-content-length-range` headers from the web origin only; otherwise Flutter Web uploads fail.
+3. Bucket CORS allows `PUT` (and `GET`) with the `Content-Type` header from the web origin only; otherwise Flutter Web uploads fail.
 4. Service account has only Storage object permissions on this bucket; the key is rotated if it was ever committed or shared.
 5. Lifecycle rule on prefix `profiles/` for objects older than 2 days that are not under `profiles/*/clean/` (abandoned upload sessions leave objects the API never sees).
 6. Budget alerts configured (the billing plan must allow Storage; see the Phase A cost report).

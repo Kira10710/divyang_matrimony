@@ -1,6 +1,6 @@
 {
  "_policy": "Reviewed record of PRE-EXISTING Ruff violations. CI fails on any violation not listed here and on entries that no longer occur. Regenerate with `python scripts/ci_quality.py lint --update`; the diff must only ever remove entries. Never add entries to make a new violation pass.",
- "total": 171,
+ "total": 168,
  "violations": [
   {
    "file": "alembic/env.py",
@@ -473,16 +473,9 @@
   },
   {
    "file": "app/services/photo_service.py",
-   "code": "E501",
-   "line_hash": "964a718cd085",
-   "count": 1,
-   "example": "def _signed_url(self, object_path: str, ttl: timedelta, method: str = \"GET\", headers: dict"
-  },
-  {
-   "file": "app/services/photo_service.py",
    "code": "W293",
    "line_hash": "da39a3ee5e6b",
-   "count": 6,
+   "count": 4,
    "example": ""
   },
   {

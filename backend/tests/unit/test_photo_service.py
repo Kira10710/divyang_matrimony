@@ -486,7 +486,6 @@ class TestCreateUploadSession:
             method="PUT",
             credentials=ANY,
             version="v4",
-            headers={'x-goog-content-length-range': '0,10485760'},
             content_type="image/jpeg",
         )
 
