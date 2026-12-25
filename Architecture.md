@@ -805,6 +805,21 @@ Rehearsed on a disposable PostgreSQL 16 container (`test_rehearsal` dumped, rest
 
 ---
 
+### 17.2 Single-VPS Deployment (implemented in `deploy/`)
+
+The step-by-step guide is `deploy/README.md`. Decisions that refine the sections above:
+
+- **Topology:** Nginx, API, PostgreSQL and Redis on one VPS (sized for 1 vCPU / 4 GB) from `deploy/docker-compose.prod.yml`. Only Nginx publishes ports; PostgreSQL and Redis sit on an internal network with no outbound route. `backend/docker-compose.yml` and `backend/nginx/nginx.conf` are development references and are not used on a server.
+- **Web app on a separate origin.** The Flutter web build is planned for Firebase Hosting, not the VPS, so this replaces the single-domain path split in section 17: the API has its own host name and `CORS_ORIGINS` must list the web origin.
+- **Client IP:** Nginx overwrites `X-Forwarded-For` with the address it saw, so `TRUSTED_PROXY_HOPS` is fixed at `1` in the Compose file. This replaces the measurement step in section 17.1 for this topology.
+- **Request size:** Nginx limits bodies to 1 MB. Photo bytes go straight from the client to object storage through signed URLs, so `PHOTO_MAX_SIZE_MB` does not apply to the proxy.
+- **Migrations** are a separate Compose service that `up` never starts (section 12). The deploy script runs it, after a local dump when the database already has a schema. Rollback changes the image tag only; the schema is never downgraded.
+- **`ENVIRONMENT=development` is refused** by the scripts and by the API container's start command, because it enables the fixed console OTP and the API docs.
+
+**Not implemented:** SMS delivery, Cloudflare R2, Firebase Cloud Messaging and off-server backups. Phone login therefore does not work on this deployment yet.
+
+---
+
 ## 18. Request Lifecycle
 
 ```
