@@ -109,6 +109,24 @@ class TestStartupValidation:
             _settings(firebase_file, JWT_SECRET_KEY=secret)
         assert secret not in str(caught.value)
 
+    @pytest.mark.parametrize("missing_environment", [False, True])
+    def test_startup_errors_do_not_echo_the_input(self, firebase_file, monkeypatch, missing_environment) -> None:
+        # Pydantic appends an excerpt of the raw input to its errors unless told not to. The marker is the
+        # last value passed, which is the part of the excerpt that survives truncation.
+        marker = "MARKERWEBHOOK"
+        overrides = {"JWT_SECRET_KEY": "short", "CORS_ORIGINS": ["https://app.example-matrimony.in"]}
+        values = {**overrides, "RAZORPAY_WEBHOOK_SECRET": marker}
+        if missing_environment:
+            monkeypatch.delenv("ENVIRONMENT", raising=False)
+            with pytest.raises(ValueError) as caught:
+                Settings(_env_file=None, **values)
+        else:
+            with pytest.raises(ValueError) as caught:
+                _settings(firebase_file, JWT_SECRET_KEY="short", RAZORPAY_WEBHOOK_SECRET=marker)
+        for rendered in (str(caught.value), repr(caught.value)):
+            assert marker not in rendered
+            assert "input_value" not in rendered
+
     @pytest.mark.parametrize("hops", [-1, 6])
     def test_proxy_hops_are_bounded(self, firebase_file, hops) -> None:
         with pytest.raises(ValueError, match="TRUSTED_PROXY_HOPS"):

@@ -145,6 +145,8 @@ class Settings(BaseSettings):
         "env_file": ".env",
         "env_file_encoding": "utf-8",
         "case_sensitive": True,
+        # Keep secret values out of startup errors: pydantic otherwise quotes the raw input in them.
+        "hide_input_in_errors": True,
     }
 
 
